@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cadastrar Item - Achados e Perdidos</title>
+        <link rel="stylesheet" href="\css\cadastrar-item.css">
+
+</head>
+<body>
+    <!-- Header -->
+    <div class="header-container">
+        <div class="header-content">
+            <h1 style="font-size: 32px; font-weight: 700;">Achados e Perdidos</h1>
+            <div class="header-logo">
+                <div style="width: 150px; height: 80px; background: white; border-radius: 12px; display: flex; align-items: center; justify-content: center; padding: 10px;">
+                    <img src="\imagens/undf-seeklogo1.png" alt="Logo" style="width: 100%; height: 100%; object-fit: contain;">
+                </div>
+            </div>
+            <h1 style="font-size: 28px; font-weight: 700;">Universidade do Distrito Federal</h1>
+        </div>
+        
+        <div class="nav-buttons">
+            <button class="nav-btn" onclick="window.location.href='index.html'">Início</button>
+            <button class="nav-btn" onclick="window.location.href='regras.html'">Regras</button>
+            <button class="nav-btn" onclick="window.location.href='itens-perdidos.html'">Itens Perdidos</button>
+            <button class="nav-btn" onclick="window.location.href='itens-devolvidos.html'">Itens Resgatados</button>
+        </div>
+    </div>
+
+    <div class="page-header">
+        <h1 class="page-title">Cadastrar item encontrado</h1>
+        <p class="page-subtitle">Preencha as informações para ajudar a devolver o item ao dono.</p>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <div class="form-container">
+            <div class="success-message" id="successMessage">
+                <div class="info-box-title">✅ Item cadastrado com sucesso!</div>
+                <div class="info-box-text">Obrigado por ajudar! O item foi registrado e estará visível para outros estudantes.</div>
+            </div>
+
+            <form id="itemForm" onsubmit="handleSubmit(event)">
+                <!-- Categoria -->
+                <div class="categories-grid">
+                    <div class="category-option" onclick="selectCategory(this, 'objetos-pessoais')">
+                        <div class="category-icon">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="50" height="50" fill="currentColor" class="bi bi-file-person" viewBox="0 0 16 16">
+                            <path d="M12 1a1 1 0 0 1 1 1v10.755S12 11 8 11s-5 1.755-5 1.755V2a1 1 0 0 1 1-1zM4 0a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V2a2 2 0 0 0-2-2z"/>
+                            <path d="M8 10a3 3 0 1 0 0-6 3 3 0 0 0 0 6"/>
+                        </svg>
+                        </div>
+                        <div class="category-name">Objetos Pessoais</div>
+                    </div>
+                    <div class="category-option" onclick="selectCategory(this, 'eletronicos')">
+                        <div class="category-icon">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="50" height="50" fill="currentColor" class="bi bi-phone" viewBox="0 0 16 16">
+                                <path d="M11 1a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1zM5 0a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2V2a2 2 0 0 0-2-2z"/>
+                                <path d="M8 14a1 1 0 1 0 0-2 1 1 0 0 0 0 2"/>
+                            </svg>
+                        </div>
+                        <div class="category-name">Eletrônicos</div>
+                    </div>
+                    <div class="category-option" onclick="selectCategory(this, 'roupas')">
+                        <div class="category-icon">
+                            <img src="/imagens/cabide-para-roupas-2.svg" alt="Logo" style="width: 28%; height: 28%; object-fit: contain;">
+                        </div>
+                        <div class="category-name">Roupas</div>
+                    </div>
+                    <div class="category-option" onclick="selectCategory(this, 'documentos')">
+                        <div class="category-icon">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="50" height="50" fill="currentColor" class="bi bi-file-earmark-text" viewBox="0 0 16 16">
+                                <path d="M5.5 7a.5.5 0 0 0 0 1h5a.5.5 0 0 0 0-1zM5 9.5a.5.5 0 0 1 .5-.5h5a.5.5 0 0 1 0 1h-5a.5.5 0 0 1-.5-.5m0 2a.5.5 0 0 1 .5-.5h2a.5.5 0 0 1 0 1h-2a.5.5 0 0 1-.5-.5"/>
+                                <path d="M9.5 0H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V4.5zm0 1v2A1.5 1.5 0 0 0 11 4.5h2V14a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1z"/>
+                            </svg>
+                        </div>
+                        <div class="category-name">Documentos</div>
+                    </div>
+                </div>
+
+                <!-- Informações do Item -->
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label class="form-label">Descrição do Item <span class="required">*</span></label>
+                        <input type="text" class="form-input" id="descricao" placeholder="Ex: iPhone 13 branco" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Local Encontrado <span class="required">*</span></label>
+                        <input type="text" class="form-input" id="local" placeholder="Ex: Sala 212, Cantina..." required>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Horário <span class="required">*</span></label>
+                        <select class="form-input" id="turno_encontrado" required>
+                            <option value="">Selecione...</option>
+                            <option value="Manha">Manhã</option>
+                            <option value="Tarde">Tarde</option>
+                            <option value="Noite">Noite</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Data <span class="required">*</span></label>
+                        <input type="date" class="form-input" id="data" required>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Detalhes Adicionais</label>
+                    <textarea class="form-textarea" id="detalhes" placeholder="Descreva características específicas do item que possam ajudar na identificação..."></textarea>
+                </div>
+
+                <!-- Informações do Responsável -->
+                <div class="section-title" style="margin-top: 20px;"></div>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label class="form-label">Seu Nome <span class="required">*</span></label>
+                        <input type="text" class="form-input" id="nome" placeholder="Digite seu nome completo" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Matrícula</label>
+                        <input type="text" class="form-input" id="matricula" placeholder="Digite sua matrícula">
+                    </div>
+                </div>
+
+                <!-- Upload de Imagem -->
+                <div class="section-title" style="margin-top: 40px;">Foto do Item <span class="required">*</span></div>
+                <div class="image-upload-area" onclick="document.getElementById('fileInput').click()">
+                    <div class="upload-icon">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" fill="currentColor" class="bi bi-plus-lg" viewBox="0 0 16 16">
+                            <path fill-rule="evenodd" d="M8 2a.5.5 0 0 1 .5.5v5h5a.5.5 0 0 1 0 1h-5v5a.5.5 0 0 1-1 0v-5h-5a.5.5 0 0 1 0-1h5v-5A.5.5 0 0 1 8 2"/>
+                        </svg>
+                    </div>
+                    <div class="upload-text">Clique para adicionar uma foto</div>
+                    <div class="upload-hint">JPG, PNG ou JPEG (máx. 5MB)</div>
+                    <input type="file" id="fileInput" accept="image/*" style="display: none;" onchange="previewImage(event)">
+                </div>
+                <div class="image-preview" id="imagePreview">
+                    <img id="previewImg" class="preview-image" src="" alt="Preview">
+                </div>
+
+                <!-- Buttons -->
+                <div class="button-group">
+                    <button type="button" class="cancel-button" onclick="window.location.href='/index.html'">
+                        Cancelar
+                    </button>
+                    <button type="submit" class="submit-button">
+                        Cadastrar Item
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    
+    <script src="https://unpkg.com/@supabase/supabase-js@2"></script>
+    <script>
+        const API_BASE = 'https://perdi-no-campus.onrender.com'; // TODO: ajustar
+        const ITEMS_ENDPOINT = API_BASE + '/items';
+        let selectedCategory = '';
+        
+        const SUPABASE_URL = 'https://tvoaxgmqeiporzhoofkw.supabase.co';
+        const SUPABASE_ANON_KEY = 'sb_publishable_CPr0Jg6LlJpu_asM59ZV5g_cie75Rai';
+        const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+        function selectCategory(element, category) {
+            // Remove seleção de todas as categorias
+            document.querySelectorAll('.category-option').forEach(opt => {
+                opt.classList.remove('selected');
+            });
+            
+            // Adiciona seleção na categoria clicada
+            element.classList.add('selected');
+            selectedCategory = category;
+        }
+
+        function previewImage(event) {
+            const file = event.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const preview = document.getElementById('imagePreview');
+                    const img = document.getElementById('previewImg');
+                    img.src = e.target.result;
+                    preview.style.display = 'block';
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+
+        async function handleSubmit(event) {
+            event.preventDefault();
+
+            // validar categoria
+            if (!selectedCategory) {
+                alert('Por favor, selecione uma categoria!');
+                return;
+            }
+
+            // validar foto (mesma lógica de antes)
+            const fileInput = document.getElementById('fileInput'); // <input type="file" id="fileInput">
+            if (!fileInput || !fileInput.files || fileInput.files.length === 0) {
+                alert('Por favor, selecione uma foto antes de cadastrar o item.');
+                if (fileInput) fileInput.focus();
+                return;
+            }
+
+            const turno = document.getElementById('turno_encontrado').value;
+            if (!turno) {
+                alert('Por favor, selecione o horário.');
+                return;
+            }
+
+            const CATEGORY_MAP = {
+                'objetos-pessoais': 'ObjetosPessoais',
+                'eletronicos': 'Eletronicos',
+                'roupas': 'Roupas',
+                'documentos': 'Documentos'
+            };
+
+            // upload para Supabase
+            const file = fileInput.files[0];
+            let imagemUrl = '';
+
+            const ext = file.name.split('.').pop();
+            const fileName = `${Date.now()}.${ext}`;
+            const filePath = `itens/${fileName}`;
+
+            const { data, error } = await supabase
+                .storage
+                .from('items_photos')
+                .upload(filePath, file);
+
+            if (error) {
+                console.error('Erro ao subir imagem:', error);
+                alert('Erro ao subir a imagem. Tente novamente.');
+                return;
+            }
+
+            const { data: publicData } = supabase
+                .storage
+                .from('items_photos')
+                .getPublicUrl(filePath);
+
+            imagemUrl = publicData.publicUrl;
+
+            const body = {
+                nome: document.getElementById('descricao').value,
+                categoriaItem: CATEGORY_MAP[selectedCategory],
+                localEncontrado: document.getElementById('local').value,
+                turnoEncontrado: turno,
+                usarioNomeLocalizou: document.getElementById('nome').value,
+                matricula: document.getElementById('matricula').value
+                ? parseInt(document.getElementById('matricula').value, 10)
+                : null,
+                imagemUrl,
+                foiEntregueAPrefeitura: false
+            };
+
+            try {
+                const resp = await fetch(ITEMS_ENDPOINT, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(body)
+                });
+
+                if (!resp.ok) {
+                    const text = await resp.text();
+                    console.error('Erro ao salvar item:', resp.status, text);
+                    alert('Erro ao cadastrar item.');
+                    return;
+                }
+
+                const result = await resp.json();
+                console.log('Item criado, id:', result.id);
+
+                // aqui você mantém sua mensagem de sucesso + redirect
+                const successMsg = document.getElementById('successMessage');
+                successMsg.classList.add('show');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+
+                setTimeout(() => {
+                    document.getElementById('itemForm').reset();
+                    document.getElementById('imagePreview').style.display = 'none';
+                    document.querySelectorAll('.category-option').forEach(opt => {
+                        opt.classList.remove('selected');
+                    });
+                    selectedCategory = '';
+
+                    setTimeout(() => {
+                        window.location.href = '/index.html';
+                    }, 2000);
+                }, 3000);
+
+            } catch (e) {
+                console.error(e);
+                alert('Erro inesperado ao cadastrar item.');
+            }                     
+        }
+
+        // Animação de entrada
+        window.addEventListener('load', function() {
+            const categories = document.querySelectorAll('.category-option');
+            categories.forEach((cat, index) => {
+                cat.style.opacity = '0';
+                cat.style.transform = 'translateY(20px)';
+                setTimeout(() => {
+                    cat.style.transition = 'all 0.5s ease';
+                    cat.style.opacity = '1';
+                    cat.style.transform = 'translateY(0)';
+                }, index * 100);
+            });
+            const today = new Date();
+            const year = today.getFullYear();
+            const month = String(today.getMonth() + 1).padStart(2, '0');
+            const day = String(today.getDate()).padStart(2, '0');
+            const todayStr = `${year}-${month}-${day}`;
+
+            document.getElementById('data').setAttribute('max', todayStr);
+        });
+    </script>
+</body>

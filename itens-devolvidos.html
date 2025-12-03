@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Itens Devolvidos - Achados e Perdidos</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/tailwindcss/2.2.19/tailwind.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="css/itens-devolvidos.css">
+
+</head>
+<body>
+    <!-- Header -->
+    <div class="header-container">
+        <div class="header-content">
+            <h1 style="font-size: 32px; font-weight: 700;">Achados e Perdidos</h1>
+            <div class="header-logo">
+                <div style="width: 150px; height: 80px; background: white; border-radius: 12px; display: flex; align-items: center; justify-content: center; padding: 10px;">
+                <img src="imagens/undf-seeklogo1.png" alt="Logo" style="width: 100%; height: 100%; object-fit: contain;">
+                </div>
+            </div>
+            <h1 style="font-size: 28px; font-weight: 700;">Universidade do Distrito Federal</h1>
+        </div>
+        
+        <div class="nav-buttons">
+            <button class="nav-btn" onclick="window.location.href='index.html'">Início</button>
+            <button class="nav-btn" onclick="window.location.href='regras.html'">Regras</button>
+            <button class="nav-btn" onclick="window.location.href='itens-perdidos.html'">Itens Perdidos</button>
+            <button class="nav-btn" onclick="window.location.href='itens-devolvidos.html'">Itens Resgatados</button>
+        </div>
+    </div>
+
+    <div class="page-header">
+        <div class="header-row">
+            <div>
+                <h1 class="page-title">Itens Devolvidos</h1>
+                <p class="page-subtitle">Veja aqui os itens já recuperados pelos seus donos.</p>
+            </div>
+
+            <div class="search-bar-container">
+                <div class="search-bar">
+                    <input
+                        type="text"
+                        id="searchReturned"
+                        class="search-input"
+                        placeholder="Buscar item devolvido..."
+                    >
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="content-container">
+        <div class="items-list" id="returnedItemsGrid"></div>
+
+        <div class="empty-state" id="emptyState" style="display: none;">
+            <div class="empty-icon">📭</div>
+            <h3 style="font-size: 24px; font-weight: 700; color: #1f2937; margin-bottom: 10px;">Nenhum item devolvido encontrado</h3>
+            <p>Tente buscar com outros termos.</p>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = 'https://perdi-no-campus.onrender.com';
+        const ITEMS_ENDPOINT = API_BASE + '/items/resgatados';
+
+        let returnedItems = [];
+
+        function daysDiffFromToday(dateStr) {
+            const d = new Date(dateStr);
+            const t = new Date();
+            const d0 = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+            const t0 = new Date(t.getFullYear(), t.getMonth(), t.getDate());
+            return Math.floor((t0 - d0) / (1000 * 60 * 60 * 24));
+        }
+
+        function createReturnedItemCardHtml(item) {
+            const diff = daysDiffFromToday(item.criadoEm);
+            let dateText = '';
+
+            if (!isNaN(diff)) {
+                if (diff === 0) dateText = 'Devolvido hoje';
+                else if (diff === 1) dateText = 'Devolvido ontem';
+                else if (diff > 1) dateText = `Devolvido há ${diff} dias`;
+            } else {
+                dateText = 'Devolvido';
+            }
+
+            return `
+                <div class="item-card">
+                    <div class="item-image-container">
+                        <img src="${item.imagemUrl || 'imagens/placeholder.png'}"
+                            alt="${item.nome}"
+                            style="width: 100%; height: 100%; object-fit: cover;">
+                    </div>
+
+                    <div class="item-details">
+                        <h2 class="item-name">${item.nome}</h2>
+                        <div class="item-info-row">
+                            <div class="info-item">
+                                <svg class="info-icon" viewBox="0 0 24 24" fill="none"
+                                    stroke="currentColor" stroke-width="2">
+                                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                                <circle cx="12" cy="7" r="4"></circle>
+                                </svg>
+                                <span><strong>Encontrado por:</strong> ${item.usarioNomeLocalizou}</span>
+                            </div>
+                            <div class="info-item">
+                                <svg class="info-icon" viewBox="0 0 24 24" fill="none"
+                                    stroke="currentColor" stroke-width="2">
+                                    <circle cx="12" cy="12" r="10"></circle>
+                                    <polyline points="12 6 12 12 16 14"></polyline>
+                                </svg>
+                                <span><strong>Horário:</strong> ${item.turnoEncontrado}</span>
+                            </div>
+                            <div class="info-item">
+                                <svg class="info-icon" viewBox="0 0 24 24" fill="none"
+                                    stroke="currentColor" stroke-width="2">
+                                    <path d="M21 10c0 7-9 13-9 13S3 17 3 10a9 9 0 0 1 18 0z"></path>
+                                    <circle cx="12" cy="10" r="3"></circle>
+                                </svg>
+                                <span><strong>Local:</strong> ${item.localEncontrado}</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="item-actions">
+                        <p class="warning-text" style="color:#10b981; margin-bottom:4px;">
+                            ${dateText}
+                        </p>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderReturned(items) {
+            const grid = document.getElementById('returnedItemsGrid');
+            const emptyState = document.getElementById('emptyState');
+
+            if (!items.length) {
+                grid.style.display = 'none';
+                emptyState.style.display = 'block';
+                return;
+            }
+
+            grid.style.display = 'flex';
+            emptyState.style.display = 'none';
+            grid.innerHTML = items.map(createReturnedItemCardHtml).join('');
+        }
+
+        async function loadReturnedItems(searchTerm = '') {
+            const resp = await fetch(ITEMS_ENDPOINT);
+
+            if (!resp.ok) throw new Error('Erro ao buscar itens devolvidos');
+
+            const data = await resp.json();
+
+            // AGORA GARANTE QUE SOMENTE ITENS RECUPERADOS ENTRAM
+            returnedItems = data.filter(item =>
+                item.foiRecuperado === true || item.foiRecuperado === "true"
+            );
+
+            // Se estiver buscando:
+            if (searchTerm.trim()) {
+                returnedItems = returnedItems.filter(i =>
+                    i.nome.toLowerCase().includes(searchTerm.toLowerCase())
+                );
+            }
+
+            renderReturned(returnedItems);
+        }
+
+        // ======= BUSCA EM TEMPO REAL =======
+        const searchReturned = document.getElementById('searchReturned');
+        let searchTimeout;
+
+        searchReturned.addEventListener('input', () => {
+            clearTimeout(searchTimeout);
+            searchTimeout = setTimeout(() => {
+                loadReturnedItems(searchReturned.value.trim());
+            }, 400);
+        });
+
+        searchReturned.addEventListener('keypress', e => {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                loadReturnedItems(searchReturned.value.trim());
+            }
+        });
+
+        window.addEventListener('load', () => {
+            loadReturnedItems();
+        });
+    </script>
+</body>
+</html>

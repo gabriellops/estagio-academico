@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Eletrônicos Perdidos - Achados e Perdidos</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/tailwindcss/2.2.19/tailwind.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="css/eletronicos.css">
+</head>
+<body>
+    <!-- Header -->
+    <div class="header-container">
+        <div class="header-content">
+            <h1 style="font-size: 32px; font-weight: 700;">Achados e Perdidos</h1>
+            <div class="header-logo">
+                <div style="width: 150px; height: 80px; background: white; border-radius: 12px; display: flex; align-items: center; justify-content: center; padding: 10px;">
+                    <img src="imagens/undf-seeklogo1.png" alt="Logo" style="width: 100%; height: 100%; object-fit: contain;">
+                </div>
+            </div>
+            <h1 style="font-size: 28px; font-weight: 700;">Universidade do Distrito Federal</h1>
+        </div>
+        
+        <div class="nav-buttons">
+            <button class="nav-btn" onclick="window.location.href='index.html'">Início</button>
+            <button class="nav-btn" onclick="window.location.href='regras.html'">Regras</button>
+            <button class="nav-btn" onclick="window.location.href='itens-perdidos.html'">Itens Perdidos</button>
+            <button class="nav-btn" onclick="window.location.href='itens-devolvidos.html'">Itens Resgatados</button>
+        </div>
+    </div>
+
+    <!-- Page Header -->
+    <div class="page-header">
+        <div class="breadcrumb">
+            <a href="index.html">Início</a>
+            <span>→</span>
+            <a href="itens-perdidos.html">Itens Perdidos</a>
+            <span>→</span>
+            <span>Eletrônicos</span>
+        </div>
+
+        <div class="header-row">
+            <h1 class="page-title">Eletrônicos Perdidos</h1>
+            <div class="search-bar-container">
+                <div class="search-bar">
+                    <input type="text" id="searchCategory" class="search-input" placeholder="Buscar por item, local ou descrição...">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="content-container">
+        <div class="items-list" id="categoryItemsGrid"></div>
+
+        <div class="empty-state" id="emptyState" style="display: none;">
+            <div class="empty-icon">📭</div>
+            <h3 style="font-size: 24px; font-weight: 700; color: #1f2937; margin-bottom: 10px;">Nenhum item encontrado nesta categoria</h3>
+            <p>Tente buscar com outros termos ou verifique outras categorias.</p>
+        </div>
+    </div>
+
+    <!-- Modal Solicitar Resgate -->
+    <div id="rescueModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center hidden z-50">
+        <div class="bg-white rounded-lg shadow-lg max-w-md w-full p-6 relative">
+            <button onclick="closeRescueModal()" class="absolute top-2 right-2 text-gray-600 hover:text-gray-900 text-xl font-bold">&times;</button>
+            <h2 class="text-xl font-bold mb-4">Solicitar Resgate</h2>
+            <p id="rescueItemName" class="mb-4 text-gray-700"></p>
+            <label for="contactInfo" class="block font-semibold mb-2">Confirme seu contato para ser avisado:</label>
+            <input type="text" id="contactInfo" class="border border-gray-300 rounded p-2 w-full mb-4" placeholder="E-mail ou telefone" />
+            <div class="flex justify-end gap-4">
+                <button onclick="closeRescueModal()" class="bg-gray-300 px-4 py-2 rounded hover:bg-gray-400">Cancelar</button>
+                <button onclick="submitRescueRequest()" class="bg-green-600 text-white px-4 py-2 rounded hover:bg-green-700">Confirmar</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = 'https://perdi-no-campus.onrender.com'; // TODO: ajustar
+        const ITEMS_ENDPOINT = API_BASE + '/items/categoria';
+        const CATEGORY = 'Eletronicos';
+
+        let allItems = [];
+        let currentRescueItem = null;
+
+        // ===== MODAL RESGATE COMPLETO =====
+        function openRescueModal(itemId) {
+            const item = allItems.find(x => x.id === itemId);
+            if (!item) return;
+            
+            currentRescueItem = item;
+            document.getElementById('rescueItemName').textContent =
+            `Você está solicitando o resgate do item: "${item.nome}"`;
+            document.getElementById('contactInfo').value = '';
+            document.getElementById('rescueModal').classList.remove('hidden');
+            document.getElementById('contactInfo').focus();
+        }
+
+        function closeRescueModal() {
+            document.getElementById('rescueModal').classList.add('hidden');
+            currentRescueItem = null;
+        }
+
+        async function submitRescueRequest() {
+            if (!currentRescueItem) return;
+            
+            const contactInfo = document.getElementById('contactInfo').value.trim();
+            if (!contactInfo) {
+                alert('Informe seu contato (e-mail ou telefone)');
+                return;
+            }
+            alert('✅ Solicitação enviada! Você será avisado.');
+            closeRescueModal();
+        }
+
+        // ===== DIAS DESDE CRIAÇÃO =====
+        function daysDiffFromToday(dateStr) {
+            if (!dateStr) return NaN;
+
+            const d = new Date(dateStr);
+            if (isNaN(d.getTime())) return NaN;
+
+            const t = new Date();
+
+            const d0 = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+            const t0 = new Date(t.getFullYear(), t.getMonth(), t.getDate());
+
+            const diffMs = t0 - d0;
+            return Math.floor(diffMs / (1000 * 60 * 60 * 24));
+        }
+
+        function createItemCardHtml(item) {
+            const diff = daysDiffFromToday(item.criadoEm);
+            let dateText = '';
+
+            if (!isNaN(diff)) {
+                if (diff === 0) dateText = 'Encontrado hoje';
+                else if (diff === 1) dateText = 'Encontrado ontem';
+                else if (diff > 1) dateText = `Encontrado há ${diff} dias`;
+            }
+
+            return `
+                <div class="item-card" data-name="${(item.nome || '').toLowerCase()}"
+                    data-location="${(item.localEncontrado || '').toLowerCase()}"
+                    data-finder="${(item.usarioNomeLocalizou || '').toLowerCase()}">
+                <div class="item-image-container">
+                    <img src="${item.imagemUrl || 'imagens/placeholder.png'}"
+                        alt="${item.nome}"
+                        style="width: 100%; height: 100%; object-fit: cover;">
+                </div>
+                <div class="item-details">
+                    <h2 class="item-name">${item.nome}</h2>
+                    <div class="item-info-row">
+                    <div class="info-item">
+                        <svg class="info-icon" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2">
+                        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                        <circle cx="12" cy="7" r="4"></circle>
+                        </svg>
+                        <span><strong>Encontrado por:</strong> ${item.usarioNomeLocalizou}</span>
+                    </div>
+                    <div class="info-item">
+                        <svg class="info-icon" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="10"></circle>
+                        <polyline points="12 6 12 12 16 14"></polyline>
+                        </svg>
+                        <span><strong>Horário:</strong> ${item.turnoEncontrado}</span>
+                    </div>
+                    <div class="info-item">
+                        <svg class="info-icon" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2">
+                        <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+                        <circle cx="12" cy="10" r="3"></circle>
+                        </svg>
+                        <span><strong>Local:</strong> ${item.localEncontrado}</span>
+                    </div>
+                    </div>
+                </div>
+                <div class="item-actions">
+                    ${dateText ? `<p class="warning-text" style="color:#10b981; margin-bottom:4px;">${dateText}</p>` : ''}
+                    <button class="rescue-button" onclick="openRescueModal('${item.id}')">
+                    <svg style="width: 20px; height: 20px;" viewBox="0 0 24 24"
+                        fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M22 16.92v3a2 2 0 0 1-2.18 2
+                                19.79 19.79 0 0 1-8.63-3.07
+                                19.5 19.5 0 0 1-6-6
+                                19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1
+                                4.11 2h3a2 2 0 0 1 2 1.72
+                                12.84 12.84 0 0 0 .7 2.81
+                                2 2 0 0 1-.45 2.11L8.09 9.91
+                                a16 16 0 0 0 6 6l1.27-1.27
+                                a2 2 0 0 1 2.11-.45
+                                12.84 12.84 0 0 0 2.81.7A2 2 0 0 1
+                                22 16.92z"></path>
+                    </svg>
+                    Solicitar Resgate
+                    </button>
+                    <p class="warning-text">⚠️ Solicite apenas se este item for realmente seu!</p>
+                </div>
+                </div>
+            `;
+        }
+
+        function renderCategoryItems(items) {
+            const grid = document.getElementById('categoryItemsGrid');
+            const emptyState = document.getElementById('emptyState');
+
+            if (!items.length) {
+                grid.style.display = 'none';
+                emptyState.style.display = 'block';
+                return;
+            }
+
+            // Ordena do mais novo pro mais antigo
+            const sorted = [...items].sort((a, b) => {
+                const da = new Date(a.criadoEm || a.CriadoEm || 0);
+                const db = new Date(b.criadoEm || b.CriadoEm || 0);
+                return db - da; // desc
+            });
+
+            grid.style.display = 'flex';
+            emptyState.style.display = 'none';
+            grid.innerHTML = sorted.map(createItemCardHtml).join('');
+        }
+
+        async function loadCategoryItems(searchTerm = '') {
+            let url;
+
+            if (searchTerm.trim()) {
+                // usa /items/search
+                url = new URL(API_BASE + '/items/search');
+                url.searchParams.set('nome', searchTerm.trim());
+            } else {
+                // usa /items/categoria
+                url = new URL(ITEMS_ENDPOINT);
+                url.searchParams.set('categoria', CATEGORY);
+            }
+
+            const resp = await fetch(url.toString());
+            if (!resp.ok) {
+                throw new Error('Erro ao buscar itens da categoria');
+            }
+
+            let data = await resp.json();
+
+            // se veio de /items/search, filtra só os da categoria
+            if (searchTerm.trim()) {
+                data = data.filter(item => item.categoriaItem === CATEGORY);
+            }
+
+            allItems = data;
+            renderCategoryItems(allItems);
+        }
+
+        const searchCategory = document.getElementById('searchCategory');
+        let searchTimeout;
+
+        searchCategory.addEventListener('input', () => {
+            clearTimeout(searchTimeout);
+            searchTimeout = setTimeout(() => {
+                const q = searchCategory.value.trim();
+                if (q.length === 0) {
+                    loadCategoryItems();
+                } else if (q.length >= 2) {
+                    loadCategoryItems(q);
+                }
+            }, 400);
+        });
+
+        searchCategory.addEventListener('keypress', e => {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                const q = searchCategory.value.trim();
+                if (q.length === 0) loadCategoryItems();
+                else if (q.length >= 2) loadCategoryItems(q);
+            }
+        });
+
+        window.addEventListener('load', () => {
+            loadCategoryItems();
+        });
+    </script>
+</body>
+</html>

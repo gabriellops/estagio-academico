@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Achados e Perdidos - UnDF</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/tailwindcss/2.2.19/tailwind.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <!-- Header -->
+    <div class="header-container">
+        <div class="header-content">
+            <h1 style="font-size: 32px; font-weight: 700;">Achados e Perdidos</h1>
+            <div class="header-logo">
+                <div style="width: 150px; height: 80px; background: white; border-radius: 12px; display: flex; align-items: center; justify-content: center; padding: 10px;">
+                    <img src="imagens/undf-seeklogo1.png" alt="Logo" style="width: 100%; height: 100%; object-fit: contain;">
+                </div>
+            </div>
+            <h1 style="font-size: 28px; font-weight: 700;">Universidade do Distrito Federal</h1>
+        </div>
+        
+        <div class="nav-buttons">
+            <button class="nav-btn" onclick="window.location.href='index.html'">Início</button>
+            <button class="nav-btn" onclick="window.location.href='regras.html'">Regras</button>
+            <button class="nav-btn" onclick="window.location.href='itens-perdidos.html'">Itens Perdidos</button>
+            <button class="nav-btn" onclick="window.location.href='itens-devolvidos.html'">Itens Resgatados</button>
+        </div>
+    </div>
+
+    <!-- Hero Section -->
+    <div class="hero-section">
+        <h1 class="hero-title">Perdeu ou Encontrou algo?</h1>
+        <p class="hero-subtitle">Procure ou cadastre aqui!</p>
+        
+        <div class="search-container">
+            <input type="text" class="search-input" placeholder="Buscar por item, local ou descrição..." id="searchInput">
+            <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="#6b7280" stroke-width="2">
+                <circle cx="11" cy="11" r="8"></circle>
+                <path d="m21 21-4.35-4.35"></path>
+            </svg>
+        </div>
+
+        <div class="action-cards">
+            <a href="itens-perdidos.html" class="action-card card-red">
+                <div class="icon-wrap red">
+                    <svg class="svg-icon" viewBox="0 0 24 24" fill="none">
+                        <path d="M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14z"
+                            stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path d="M21 21l-4.35-4.35"
+                            stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                </div>
+
+                <div class="content-wrap">
+                    <h2 class="action-card-title">Perdi Algo</h2>
+                    <p class="action-card-description">
+                        Consulte os itens perdidos e confira se o seu está entre eles
+                    </p>
+
+                    <span class="action-link">
+                        Ver agora
+                        <svg class="chevron" viewBox="0 0 24 24" fill="none">
+                            <path d="M9 5l7 7-7 7" stroke="currentColor" stroke-width="2"
+                                stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                    </span>
+                </div>
+            </a>
+
+            <a href="cadastrar-item.html" class="action-card card-green">
+                <div class="icon-wrap green">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" fill="currentColor" class="bi bi-box-seam" viewBox="0 0 16 16">
+                        <path d="M8.186 1.113a.5.5 0 0 0-.372 0L1.846 3.5l2.404.961L10.404 2zm3.564 1.426L5.596 5 8 5.961 14.154 3.5zm3.25 1.7-6.5 2.6v7.922l6.5-2.6V4.24zM7.5 14.762V6.838L1 4.239v7.923zM7.443.184a1.5 1.5 0 0 1 1.114 0l7.129 2.852A.5.5 0 0 1 16 3.5v8.662a1 1 0 0 1-.629.928l-7.185 2.874a.5.5 0 0 1-.372 0L.63 13.09a1 1 0 0 1-.63-.928V3.5a.5.5 0 0 1 .314-.464z"/>
+                    </svg>
+                </div>
+                
+                <div class="content-wrap">
+                    <h2 class="action-card-title">Encontrei Algo</h2>
+                    <p class="action-card-description">
+                        Ajude alguém cadastrando um item que você encontrou
+                    </p>
+
+                    <span class="action-link">
+                        Cadastrar item
+                        <svg class="chevron" viewBox="0 0 24 24" fill="none">
+                            <path d="M9 5l7 7-7 7" stroke="currentColor" stroke-width="2"
+                                stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                    </span>
+                </div>
+            </a>
+        </div>
+    </div>
+
+    <!-- Seções de itens (usam seu layout existente) -->
+    <div class="items-section" id="section-today">
+        <div class="section-header">
+            <h2 class="section-title" style="margin: 0; color: #002060;">Hoje</h2>
+            <a href="itens-perdidos.html?period=today" class="view-all-btn">Ver Todos →</a>
+        </div>
+        <div class="items-grid" id="grid-today"></div>
+    </div>
+
+    <div class="items-section" id="section-7days">
+        <div class="section-header">
+            <h2 class="section-title" style="margin: 0; color: #002060;">Últimos 7 dias</h2>
+            <a href="itens-perdidos.html?period=7days" class="view-all-btn">Ver Todos →</a>
+        </div>
+        <div class="items-grid" id="grid-7days"></div>
+    </div>
+
+    <div class="items-section" id="section-older">
+        <div class="section-header">
+            <h2 class="section-title" style="margin: 0; color: #002060;">Mais de 7 dias</h2>
+            <a href="itens-perdidos.html?period=older" class="view-all-btn">Ver Todos →</a>
+        </div>
+        <div class="items-grid" id="grid-older"></div>
+    </div>
+
+    <!-- Stats Section -->
+    <div class="stats-section">
+        <div class="stats-container">
+            <div class="stat-item">
+                <div class="stat-number">248</div>
+                <div class="stat-label">Itens Cadastrados</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-number">186</div>
+                <div class="stat-label">Itens Devolvidos</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-number">75%</div>
+                <div class="stat-label">Taxa de Sucesso</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <div class="footer">
+        <div class="footer-warning">
+            ⚠️ Atenção! Preencha corretamente para ganhar horas complementares!
+        </div>
+        <p style="color: #9ca3af; margin-top: 20px;">UnDF</p>
+        <p style="color: #9ca3af; margin-top: 20px;">© 2025 Universidade do Distrito Federal - Achados e Perdidos</p>
+    </div>
+
+    <!-- Modal Solicitar Resgate -->
+    <div id="rescueModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center hidden z-50">
+        <div class="bg-white rounded-lg shadow-lg max-w-md w-full p-6 relative">
+            <button onclick="closeRescueModal()" class="absolute top-2 right-2 text-gray-600 hover:text-gray-900 text-xl font-bold">&times;</button>
+            <h2 class="text-xl font-bold mb-4">Solicitar Resgate</h2>
+            <p id="rescueItemName" class="mb-4 text-gray-700"></p>
+            <label for="contactInfo" class="block font-semibold mb-2">Confirme seu contato para ser avisado:</label>
+            <input type="text" id="contactInfo" class="border border-gray-300 rounded p-2 w-full mb-4" placeholder="E-mail ou telefone" />
+            <div class="flex justify-end gap-4">
+                <button onclick="closeRescueModal()" class="bg-gray-300 px-4 py-2 rounded hover:bg-gray-400">Cancelar</button>
+                <button onclick="submitRescueRequest()" class="bg-green-600 text-white px-4 py-2 rounded hover:bg-green-700">Confirmar</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ===== CONFIG API =====
+        const API_BASE = 'https://perdi-no-campus.onrender.com'; // TODO: ajustar
+        const ITEMS_ENDPOINT = API_BASE + '/items';
+
+        let allItems = [];
+        let currentRescueItem = null;
+
+        // ===== MODAL RESGATE COMPLETO =====
+        function openRescueModal(itemId) {
+            const item = allItems.find(x => x.id === itemId);
+            if (!item) return;
+            
+            currentRescueItem = item;
+            document.getElementById('rescueItemName').textContent =
+            `Você está solicitando o resgate do item: "${item.nome}"`;
+            document.getElementById('contactInfo').value = '';
+            document.getElementById('rescueModal').classList.remove('hidden');
+            document.getElementById('contactInfo').focus();
+        }
+
+        function closeRescueModal() {
+            document.getElementById('rescueModal').classList.add('hidden');
+            currentRescueItem = null;
+        }
+
+        async function submitRescueRequest() {
+            if (!currentRescueItem) return;
+            
+            const contactInfo = document.getElementById('contactInfo').value.trim();
+            if (!contactInfo) {
+                alert('Informe seu contato (e-mail ou telefone)');
+                return;
+            }
+            alert('✅ Solicitação enviada! Você será avisado.');
+            closeRescueModal();
+            
+            // try {
+            //     // Envia solicitação para API
+            //     const response = await fetch(`${API_BASE}/items/${currentRescueItem.id}/solicitar-resgate`, {
+            //         method: 'POST',
+            //         headers: { 'Content-Type': 'application/json' },
+            //         body: JSON.stringify({ 
+            //             contato: contactInfo,
+            //             itemId: currentRescueItem.id 
+            //         })
+            //     });
+                
+            //     if (response.ok) {
+            //         alert('✅ Solicitação enviada! Você será avisado.');
+            //         closeRescueModal();
+            //     } else {
+            //         alert('❌ Erro ao enviar solicitação');
+            //     }
+            // } catch (e) {
+            //     console.error('Erro resgate:', e);
+            //     alert('Erro de conexão. Tente novamente.');
+            // }
+        }
+
+        // Fecha modal clicando fora
+        document.getElementById('rescueModal').addEventListener('click', (e) => {
+            if (e.target.id === 'rescueModal') {
+                closeRescueModal();
+            }
+        });
+
+        // ===== AGRUPAMENTO POR DIA =====
+        function daysDiffFromToday(dateStr) {
+            const created = new Date(dateStr);
+            const today = new Date();
+
+            const createdUTC = new Date(created.getFullYear(), created.getMonth(), created.getDate());
+            const todayUTC = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+
+            const diffMs = todayUTC - createdUTC;
+            return Math.floor(diffMs / (1000 * 60 * 60 * 24));
+        }
+
+        function groupByDay(items) {
+            const today = [];
+            const last7 = [];
+            const older = [];
+
+            items.forEach(item => {
+                // Se não tiver data, joga em "Hoje" (ou "Mais de 7 dias", você escolhe)
+                if (!item.criadoEm) {
+                    today.push(item);
+                    return;
+                }
+
+                let diff = daysDiffFromToday(item.criadoEm);
+
+                // Se der NaN ou negativo, força para 0 (Hoje)
+                if (isNaN(diff) || diff < 0) {
+                    diff = 0;
+                }
+
+                if (diff === 0) today.push(item);
+                else if (diff <= 7) last7.push(item);
+                else older.push(item);
+            });
+
+            return { today, last7, older };
+        }
+
+        // ===== RENDERIZAÇÃO DE CARDS (usa suas classes item-card, item-image, etc.) =====
+        const TURNO_LABEL = {
+        Manha: 'Manhã',
+        Tarde: 'Tarde',
+        Noite: 'Noite'
+        };
+
+        function createItemCardHtml(item) {
+            return `
+                <div class="item-card">
+                    <div class="item-image">
+                        <img src="${item.imagemUrl || 'imagens/placeholder.png'}" alt="${item.nome}" class="item-image-img">
+                    </div>
+                    <div class="item-content">
+                        <h3 class="item-title">${item.nome}</h3>
+                        <div class="item-info">
+                            <svg class="icon-svg" xmlns="http://www.w3.org/2000/svg" fill="currentColor" class="bi bi-geo-alt" viewBox="0 0 16 16">
+                                <path d="M12.166 8.94c-.524 1.062-1.234 2.12-1.96 3.07A32 32 0 0 1 8 14.58a32 32 0 0 1-2.206-2.57c-.726-.95-1.436-2.008-1.96-3.07C3.304 7.867 3 6.862 3 6a5 5 0 0 1 10 0c0 .862-.305 1.867-.834 2.94M8 16s6-5.686 6-10A6 6 0 0 0 2 6c0 4.314 6 10 6 10"/>
+                                <path d="M8 8a2 2 0 1 1 0-4 2 2 0 0 1 0 4m0 1a3 3 0 1 0 0-6 3 3 0 0 0 0 6"/>
+                            </svg>
+                            <span>${item.localEncontrado}</span>
+                        </div>
+                        <div class="item-info">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="21" fill="currentColor" class="bi bi-clock" viewBox="0 0 16 16">
+                                <path d="M8 3.5a.5.5 0 0 0-1 0V9a.5.5 0 0 0 .252.434l3.5 2a.5.5 0 0 0 .496-.868L8 8.71z"/>
+                                <path d="M8 16A8 8 0 1 0 8 0a8 8 0 0 0 0 16m7-8A7 7 0 1 1 1 8a7 7 0 0 1 14 0"/>
+                            </svg>
+                            <span>${TURNO_LABEL[item.turnoEncontrado] || item.turnoEncontrado}</span>
+                        </div>
+                        <div class="item-info" style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+                            <svg class="icon-svg" xmlns="http://www.w3.org/2000/svg" fill="currentColor" class="bi bi-person-fill" viewBox="0 0 16 16">
+                                <path d="M3 14s-1 0-1-1 1-4 6-4 6 3 6 4-1 1-1 1zm5-6a3 3 0 1 0 0-6 3 3 0 0 0 0 6"/>
+                            </svg>
+                            <span>Encontrado por: ${item.usarioNomeLocalizou}</span>
+                        </div>
+                        <button class="item-button" onclick="openRescueModal('${item.id}')">Solicitar Resgate</button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderHomeSections(items) {
+            const { today, last7, older } = groupByDay(items);
+
+            document.getElementById('grid-today').innerHTML =
+                today.map(createItemCardHtml).join('') ||
+                '<p style="color:#6b7280;">Nenhum item encontrado hoje.</p>';
+
+            document.getElementById('grid-7days').innerHTML =
+                last7.map(createItemCardHtml).join('') ||
+                '<p style="color:#6b7280;">Nenhum item nos últimos 7 dias.</p>';
+
+            document.getElementById('grid-older').innerHTML =
+                older.map(createItemCardHtml).join('') ||
+                '<p style="color:#6b7280;">Nenhum item com mais de 7 dias.</p>';
+        }
+
+        // ===== BUSCA / CARREGAMENTO =====
+        async function fetchItems(searchTerm = '') {
+            let url;
+            
+            if (searchTerm.trim()) {
+                url = new URL(API_BASE + '/items/search');
+                url.searchParams.set('nome', searchTerm);
+            } else {
+                url = new URL(ITEMS_ENDPOINT);
+                url.searchParams.set('ativo', 'true');
+                url.searchParams.set('foiRecuperado', 'false');
+            }
+            
+            console.log('🌐 URL corrigida:', url.toString());
+            
+            const resp = await fetch(url.toString());
+            if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+            return await resp.json();
+        }
+
+        async function performSearch() {
+            const query = searchInput.value.trim();
+            console.log('🔍 Iniciando busca por:', query);
+
+            try {
+                const items = await fetchItems(query); // ✅ usa /items/search quando tiver texto
+                console.log('✅ Itens recebidos:', items.length);
+                allItems = items;
+                renderHomeSections(allItems);
+            } catch (e) {
+                console.error('❌ ERRO NA BUSCA:', e);
+            }
+        }
+
+        const searchInput = document.getElementById('searchInput');
+        let searchTimeout;
+
+        searchInput.addEventListener('input', () => {
+            clearTimeout(searchTimeout);
+            searchTimeout = setTimeout(performSearch, 400);
+        });
+
+        searchInput.addEventListener('keydown', e => {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                console.log('Enter pressionado! Query:', searchInput.value); // DEBUG
+                performSearch();
+            }
+        });
+
+        window.addEventListener('load', async () => {
+            try {
+                const items = await fetchItems();
+                allItems = items;
+                renderHomeSections(allItems);
+            } catch (e) {
+                console.error(e);
+            }
+
+            const cards = document.querySelectorAll('.action-card, .item-card');
+            cards.forEach((card, index) => {
+                card.style.opacity = '0';
+                card.style.transform = 'translateY(20px)';
+                setTimeout(() => {
+                    card.style.transition = 'all 0.5s ease';
+                    card.style.opacity = '1';
+                    card.style.transform = 'translateY(0)';
+                }, index * 100);
+            });
+        });
+    </script>
+</body>
+</html>
